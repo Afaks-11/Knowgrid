@@ -70,8 +70,7 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
-          cache-dependency-glob: "service/${{ matrix.service }}/uv.lock"
-          
+          cache-dependency-glob: "services/${{ matrix.service }}/uv.lock"
 
       - name: Install dependencies
         working-directory: services/${{ matrix.service }}
