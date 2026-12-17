@@ -1,0 +1,44 @@
+{
+  "name": "Knowgrid",
+  "version": "0.1.0",
+  "main": "index.js",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24.18.0",
+    "pnpm": ">=12.0.0"
+  },
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @Knowgrid/api start:dev",
+    "dev:web": "pnpm --filter @Knowgrid/web dev",
+    "dev:ai-service": "uv --directory services/ai-service run uvicorn app.main:app --reload --port 8000",
+    "dev:ai-worker": "uv --directory services/ai-worker run python main.py",
+    "lint": "pnpm -r --if-present lint && pnpm lint:py",
+    "lint:py": "uv --directory services/ai-service run ruff check . && uv --directory services/ai-worker run ruff check .",
+    "typecheck": "pnpm -r --if-present typecheck && pnpm typecheck:py",
+    "typecheck:py": "uv --directory services/ai-service run mypy app && uv --directory services/ai-worker run mypy .",
+    "test": "pnpm -r --if-present test && pnpm test:py",
+    "test:py": "uv --directory services/ai-service run pytest && uv --directory services/ai-worker run pytest",
+    "build": "pnpm -r --if-present build",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Afaks-11/knowgrid.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Afaks-11/knowgrid/issues"
+  },
+  "homepage": "https://github.com/Afaks-11/knowgrid#readme",
+  "dependencies": {
+    "@biomejs/biome": "^2.6.11"
+  }
+}

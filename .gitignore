@@ -1,0 +1,40 @@
+# Dependencies & Virtual Environment 
+node_modules/
+.pnpm-store/
+.venv/
+venv/
+__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Build Outputs 
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+coverage/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Local Infrastructure Data & Logs 
+infra/postgres/data/
+infra/minio/data/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & IDEs
+.DS_Store
+THumbs.db
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json 
+.idea/

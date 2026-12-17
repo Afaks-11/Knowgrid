@@ -1,0 +1,12 @@
+{
+  "name": "@knowgrid/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Versioned JSON event schemas,internal API schemas, and OpenAPI contracts for KnowGrid",
+  "main": "index.js",
+  "scripts": {
+    "lint": "echo \"Contracts lint placeholder\"",
+    "typecheck": "echo \"Contracts typecheck placeholder\"",
+    "test": "echo \"Contracts no test placeholder\""
+  }
+}
