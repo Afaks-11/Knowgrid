@@ -1,0 +1,104 @@
+name: Continuous Integration
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci - ${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+jobs:
+  typescript-quality-check:
+    name: TypeScript Quality, Build & Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Source Repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v3
+        with:
+          node-version-file: ".nvmrc"
+          cache: true
+
+      - name: Initialize Node.js Environment
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+
+      - name: Install Workspace Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate Biome Code Quality & Formatting
+        run: pnpm exec biome ci .
+
+      - name: Verify Typescript Compilation
+        run: pnpm -r --if-present typecheck
+
+      - name: Run Typescript Unit Tests
+        run: pnpm -r --if-present test
+
+      - name: Build TypeScript Apps
+        run: pnpm -r --if-present build
+
+      - name: Publish TypeScript Summary
+        run: |
+          echo "### TypeScript CI Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Bime format & lint checks passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Typecheck, unit tests, and builds succeeded" >> "$GITHUB_STEP_SUMMARY"
+
+  python-quality-check:
+    name: Python Quality, Unit Tests (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ai-service, ai-worker]
+
+    steps:
+      - name: Checkout Source Repository
+        uses: actions/checkout@v7
+
+      - name: Initilaze Python & uv Environment
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+
+      - name: Install dependencies
+        working-directory: services/${{ matrix.service }}
+        run: uv sync --frozen
+
+      - name: Validate Ruff Lint & Formatting
+        working-directory: services/${{ matrix.service }}
+        run: |
+          uv run ruff check .
+          uv run ruff format --check . 
+
+      - name: Verify Strict Mypy Types
+        working-directory: services/${{ matrix.service }}
+        run: |
+          if [ "${{ matrix.service }}" = "ai-service" ]; then
+              uv run mypy app
+          else
+              uv run mypy .
+          fi
+
+      - name: Run Python Unit Tests
+        working-directory: services/${{ matrix.service }}
+        run: uv run pytest
+
+      - name: Publish Python Summary
+        run: |
+          echo "### Python CI Passed (${{ matrix.service }})" >> "GITHUB_STEP_SUMMARY"
+          echo "- Ruff lint/format, Mypy strict types, and Pytest succeeded" >> "GITHUB_STEP_SUMMARY"
